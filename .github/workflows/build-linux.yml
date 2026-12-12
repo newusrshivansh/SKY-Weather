@@ -20,10 +20,10 @@ jobs:
         run: |
           python3 -m venv .venv
           .venv/bin/pip install --upgrade pip
-          .venv/bin/pip install pyinstaller pillow certifi
+          .venv/bin/pip install pyinstaller pillow certifi pycountry
       - name: Build application
         run: |
-          .venv/bin/pyinstaller --noconfirm --clean --onefile --windowed --name SKY-Weather --add-data "icons:icons" --icon icons/SKY-icon.png --collect-data certifi main.py
+          .venv/bin/pyinstaller --noconfirm --clean --onefile --windowed --name SKY-Weather --add-data "icons:icons" --icon icons/SKY-icon.png --collect-data certifi --collect-all pycountry main.py
       - name: Prepare AppDir
         run: |
           mkdir -p AppDir/usr/bin AppDir/usr/share/applications
