@@ -1,4 +1,6 @@
 import json
+import certifi
+import ssl
 import urllib.parse
 import urllib.request
 
@@ -11,7 +13,7 @@ def get_weather(latitude, longitude):
     })
     url = "https://api.open-meteo.com/v1/forecast?" + params
     request = urllib.request.Request(url, headers={"User-Agent": "SKY-Weather/1.0"})
-    with urllib.request.urlopen(request, timeout=15) as response:
+    with urllib.request.urlopen(request, timeout=15, context=ssl.create_default_context(cafile=certifi.where())) as response:
         data = json.loads(response.read())
 
     current = data["current"]

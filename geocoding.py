@@ -1,4 +1,6 @@
 import json
+import certifi
+import ssl
 import urllib.parse
 import urllib.request
 
@@ -23,7 +25,7 @@ def search_cities(query, country_code=None):
     url = "https://geocoding-api.open-meteo.com/v1/search?" + urllib.parse.urlencode(params)
     request = urllib.request.Request(url, headers={"User-Agent": "SKY-Weather/1.0"})
 
-    with urllib.request.urlopen(request, timeout=20) as response:
+    with urllib.request.urlopen(request, timeout=20, context=ssl.create_default_context(cafile=certifi.where())) as response:
         data = json.loads(response.read())
 
     return data.get("results", [])
