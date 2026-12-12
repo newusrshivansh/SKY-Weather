@@ -1,0 +1,4 @@
+# SKY Weather is a Python/Tkinter desktop app; the website is the static
+# landing page in docs/. No build step is needed — Netlify publishes docs/ as-is.
+[build]
+  publish = "docs"
