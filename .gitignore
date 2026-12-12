@@ -6,3 +6,8 @@ dist/
 .pytest_cache/
 *.backup
 *.before-*
+
+# Android build files
+android/.buildozer/
+android/bin/
+.buildozer/
