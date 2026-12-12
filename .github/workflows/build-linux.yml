@@ -35,7 +35,7 @@ jobs:
           exec "$HERE/usr/bin/SKY-Weather" "$@"
           RUN
           chmod +x AppDir/AppRun
-          printf "%s\n" "[Desktop Entry]" "Name=SKY Weather" "Exec=SKY-Weather" "Icon=sky-weather" "Type=Application" "Categories=Utility;Weather;" > AppDir/sky-weather.desktop
+          printf "%s\n" "[Desktop Entry]" "Name=SKY Weather" "Exec=SKY-Weather" "Icon=sky-weather" "Type=Application" "Categories=Utility;" > AppDir/sky-weather.desktop
           cp AppDir/sky-weather.desktop AppDir/usr/share/applications/
       - name: Download AppImage tool
         run: |
