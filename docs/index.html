@@ -1,0 +1,89 @@
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d1c">
+<title>SKY Weather — Beyond the Forecast</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080d1c;color:#edf2ff;font-family:system-ui,sans-serif;line-height:1.6}
+nav{max-width:1100px;margin:auto;padding:25px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:900;letter-spacing:4px;color:#c4ccff}
+nav a{color:#aab6d0;text-decoration:none;margin-left:20px;font-size:14px}
+.hero{text-align:center;padding:110px 20px 90px;background:radial-gradient(ellipse at 50% 0%,#34477a55,transparent 65%)}
+.tag{letter-spacing:5px;color:#a5b4fc;font-size:12px;font-weight:bold}
+h1{font-size:clamp(55px,10vw,105px);line-height:1.08;letter-spacing:-5px;margin:25px 0;background:linear-gradient(120deg,#fff,#a5b4fc,#7186ba);background-clip:text;color:transparent}
+.hero p{max-width:590px;margin:auto;color:#a4b1cb;font-size:17px}
+.buttons{margin-top:35px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn{padding:14px 24px;border-radius:10px;text-decoration:none;font-weight:700;font-size:14px}
+.primary{background:#a5b4fc;color:#10162a}
+.secondary{border:1px solid #ffffff30;color:white}
+.preview{max-width:650px;margin:65px auto 0;text-align:left;background:linear-gradient(140deg,#1b2948,#0d1629);border:1px solid #ffffff20;border-radius:22px;padding:30px;box-shadow:0 25px 80px #0008}
+.top{display:flex;justify-content:space-between;color:#91a1c0;font-size:12px}
+.weather{display:flex;justify-content:space-between;align-items:center;padding:30px 0}
+.city{font-size:23px;font-weight:bold}
+.temp{font-size:75px;letter-spacing:-5px}
+.sun{font-size:65px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.metric{background:#ffffff0b;padding:15px;border-radius:10px}
+.metric small{display:block;color:#9cabc5}
+.metric strong{font-size:18px}
+section{max-width:1050px;margin:auto;padding:80px 25px}
+.heading{text-align:center;margin-bottom:40px}
+.heading h2{font-size:36px;margin-bottom:8px}
+.heading p,.feature p,.platform p{color:#9cabc5}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{padding:27px;border-radius:17px;border:1px solid #ffffff18;background:#111d34}
+.card .icon{font-size:30px}
+.card h3{margin:15px 0 8px}
+.card p{font-size:14px;line-height:1.8}
+.status{display:inline-block;margin-top:18px;color:#bdc7ff;background:#8298ff20;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:bold}
+.card a{display:block;margin-top:18px;color:#a5b4fc;text-decoration:none;font-size:13px;font-weight:bold}
+footer{text-align:center;padding:35px 15px;border-top:1px solid #ffffff15;color:#8999b5;font-size:13px}
+@media(max-width:650px){nav{padding:20px}nav a{margin-left:10px;font-size:12px}.hero{padding:85px 18px 60px}h1{letter-spacing:-3px}.cards{grid-template-columns:1fr}section{padding:60px 20px}.heading h2{font-size:29px}.preview{padding:20px}.temp{font-size:60px}.metric{padding:10px}.metric strong{font-size:15px}}
+</style>
+</head>
+<body>
+<nav>
+<div class="brand">☁ SKY WEATHER</div>
+<div><a href="#features">Features</a><a href="#downloads">Downloads</a><a href="https://github.com/newusrshivansh/SKY-Weather">GitHub ↗</a></div>
+</nav>
+<main>
+<div class="hero">
+<div class="tag">A NEW WAY TO FEEL THE SKY</div>
+<h1>Beyond the<br>Forecast.</h1>
+<p>Weather is more than numbers. Experience beautiful visuals, live conditions and a whole new way to feel the atmosphere.</p>
+<div class="buttons">
+<a class="btn primary" href="#downloads">Explore Downloads ↓</a>
+<a class="btn secondary" href="https://github.com/newusrshivansh/SKY-Weather">View GitHub ↗</a>
+</div>
+<div class="preview">
+<div class="top"><span>SKY WEATHER / LIVE PREVIEW</span><span>DELHI, INDIA</span></div>
+<div class="weather"><div><div class="city">Delhi</div><div class="temp">24°</div><div style="color:#9cabc5">A beautiful day to explore.</div></div><div class="sun">☀️</div></div>
+<div class="metrics">
+<div class="metric"><small>Feels Like</small><strong>26°</strong></div>
+<div class="metric"><small>Humidity</small><strong>--%</strong></div>
+<div class="metric"><small>Wind</small><strong>-- km/h</strong></div>
+</div>
+</div>
+</div>
+<section id="features">
+<div class="heading"><h2>Weather, reimagined.</h2><p>Everything you need. Nothing you don't.</p></div>
+<div class="cards">
+<div class="card feature"><div class="icon">🌍</div><h3>Worldwide Search</h3><p>Find weather conditions in cities around the world.</p></div>
+<div class="card feature"><div class="icon">🌦️</div><h3>Live Conditions</h3><p>Temperature, humidity, wind and feels-like information.</p></div>
+<div class="card feature"><div class="icon">🌌</div><h3>Atmospheric Design</h3><p>Weather scenes for sunny days, clouds, rain and nights.</p></div>
+</div>
+</section>
+<section id="downloads">
+<div class="heading"><h2>One sky. Three platforms.</h2><p>Your weather experience, wherever you go.</p></div>
+<div class="cards">
+<div class="card platform"><div class="icon">🪟</div><h3>Windows</h3><p>SKY Weather desktop edition.</p><span class="status">AVAILABLE</span><a href="https://github.com/newusrshivansh/SKY-Weather/releases">Download / Releases ↗</a></div>
+<div class="card platform"><div class="icon">🐧</div><h3>Linux</h3><p>Built for the open-source desktop.</p><span class="status">DESKTOP EDITION</span><a href="https://github.com/newusrshivansh/SKY-Weather/releases">Explore Releases ↗</a></div>
+<div class="card platform"><div class="icon">📱</div><h3>Android</h3><p>A touch-friendly SKY experience for your phone.</p><span class="status">IN DEVELOPMENT</span><a href="https://github.com/newusrshivansh/SKY-Weather">Follow Development ↗</a></div>
+</div>
+</section>
+</main>
+<footer><strong style="letter-spacing:4px;color:#dce4ff">SKY WEATHER</strong><br>Experience the atmosphere.<br>Powered by Open-Meteo.<br>© 2026 SKY Weather · <a href="https://github.com/newusrshivansh/SKY-Weather" style="color:#a5b4fc">GitHub</a></footer>
+</body>
+</html>
