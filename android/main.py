@@ -12,6 +12,7 @@ from kivy.app import App
 from kivy.clock import Clock
 from kivy.core.window import Window
 from kivy.metrics import dp
+from kivy.animation import Animation
 from kivy.graphics import Color, RoundedRectangle, Ellipse, Rectangle, Line
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.floatlayout import FloatLayout
@@ -68,7 +69,7 @@ def get_weather(lat, lon):
         "latitude": lat,
         "longitude": lon,
         "current": "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m",
-        "hourly": "temperature_2m,precipitation_probability",
+        "hourly": "temperature_2m,precipitation_probability,weather_code,is_day",
         "daily": "weather_code,temperature_2m_max,temperature_2m_min",
         "forecast_days": 7,
         "timezone": "auto"
@@ -94,11 +95,11 @@ class GlassCard(BoxLayout):
         self.padding = kwargs.get("padding", dp(16))
         self.spacing = kwargs.get("spacing", dp(8))
         with self.canvas.before:
-            Color(0.12, 0.17, 0.29, 0.72)
+            Color(0.20, 0.29, 0.46, 0.38)
             self.panel = RoundedRectangle(
                 pos=self.pos, size=self.size, radius=[dp(24)]
             )
-            Color(0.52, 0.62, 0.92, 0.13)
+            Color(0.78, 0.86, 1.0, 0.24)
             self.outline = RoundedRectangle(
                 pos=self.pos, size=self.size, radius=[dp(24)]
             )
@@ -397,13 +398,20 @@ class SkyAndroid(App):
             text_label("HOURLY FORECAST", 11, MUTED, True)
         )
         self.hourly_card = GlassCard(
-            size_hint_y=None, height=dp(94),
-            padding=dp(14), spacing=dp(6)
+            size_hint_y=None, height=dp(126),
+            padding=dp(10), spacing=dp(6)
         )
-        self.hourly_label = text_label(
-            "Waiting for forecast...", 12, WHITE, False, 52
+        self.hourly_scroll = ScrollView(
+            do_scroll_x=True, do_scroll_y=False, size_hint=(1, 1),
+            bar_width=dp(2), scroll_type=['bars', 'content']
         )
-        self.hourly_card.add_widget(self.hourly_label)
+        self.hourly_rows = BoxLayout(
+            orientation='horizontal', spacing=dp(8),
+            size_hint=(None, 1), padding=[dp(2), dp(2)]
+        )
+        self.hourly_rows.bind(minimum_width=self.hourly_rows.setter('width'))
+        self.hourly_scroll.add_widget(self.hourly_rows)
+        self.hourly_card.add_widget(self.hourly_scroll)
         self.content.add_widget(self.hourly_card)
 
         self.content.add_widget(
@@ -480,15 +488,37 @@ class SkyAndroid(App):
         self.precip_value.text = f"{current['precipitation']}"
 
         hourly = data.get("hourly", {})
-        times = hourly.get("time", [])[:6]
-        temps = hourly.get("temperature_2m", [])[:6]
-        rain = hourly.get("precipitation_probability", [])[:6]
-        parts = []
-        for time, temp, chance in zip(times, temps, rain):
-            parts.append(
-                f"{time[11:16]}   {round(temp)}°   {chance}% rain"
+        times = hourly.get("time", [])
+        temps = hourly.get("temperature_2m", [])
+        rain = hourly.get("precipitation_probability", [])
+        hourly_codes = hourly.get("weather_code", [])
+        hourly_day = hourly.get("is_day", [])
+        self.hourly_rows.clear_widgets()
+        self.hourly_forecast = []
+        now_text = datetime.now().strftime("%Y-%m-%dT%H:00")
+        start = next((i for i, value in enumerate(times) if value >= now_text), 0)
+        for index in range(start, min(start + 12, len(times))):
+            temp = temps[index] if index < len(temps) else 0
+            chance = rain[index] if index < len(rain) else 0
+            hcode = hourly_codes[index] if index < len(hourly_codes) else code
+            is_day = hourly_day[index] if index < len(hourly_day) else current["is_day"]
+            hour_text = times[index][11:16]
+            self.hourly_forecast.append({
+                "time": times[index], "temp": temp, "rain": chance,
+                "code": hcode, "is_day": is_day
+            })
+            tile = Button(
+                text=f"{hour_text}\\n{round(temp)}°\\n{chance}% rain",
+                size_hint=(None, 1), width=dp(88), font_size=dp(11),
+                background_normal="", background_down="",
+                background_color=(0.55, 0.68, 0.92, 0.20),
+                color=WHITE, halign="center", valign="middle"
             )
-        self.hourly_label.text = "     •     ".join(parts) if parts else "No hourly data"
+            tile.bind(size=lambda obj, val: setattr(obj, "text_size", val))
+            tile.bind(on_release=lambda btn, i=len(self.hourly_forecast)-1: self.preview_hour(i))
+            self.hourly_rows.add_widget(tile)
+            tile.opacity = 0
+            Animation(opacity=1, d=0.28, t="out_quad").start(tile)
 
         daily = data.get("daily", {})
         dates = daily.get("time", [])
@@ -510,6 +540,21 @@ class SkyAndroid(App):
             )
             row.bind(on_release=lambda btn, i=index: self.preview_day(i))
             self.daily_rows.add_widget(row)
+            row.opacity = 0
+            Animation(opacity=1, d=0.32, t="out_quad").start(row)
+
+    def preview_hour(self, index):
+        if index >= len(getattr(self, "hourly_forecast", [])):
+            return
+        item = self.hourly_forecast[index]
+        hour = int(item["time"][11:13])
+        scene = self.scene_for_weather(item["code"], hour)
+        self.backdrop.set_scene(scene)
+        self.status.text = "HOURLY FORECAST PREVIEW  •  TAP A TIME"
+        self.condition_label.text = f'{weather_label(item["code"], item["is_day"] == 0)[0]}  •  {item["time"][11:16]}'
+        self.temperature_label.text = f'{round(item["temp"])}°'
+        self.feels_label.text = f'{item["rain"]}% chance of rain'
+        self.icon_label.text = weather_label(item["code"], item["is_day"] == 0)[1]
 
     def scene_for_weather(self, code, hour):
         if code in (95, 96, 99): return 'thunderstorm'
