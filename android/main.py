@@ -410,13 +410,11 @@ class SkyAndroid(App):
             text_label("NEXT 7 DAYS", 11, MUTED, True)
         )
         self.daily_card = GlassCard(
-            size_hint_y=None, height=dp(270),
-            padding=dp(14), spacing=dp(5)
+            size_hint_y=None, height=dp(326),
+            padding=dp(10), spacing=dp(3)
         )
-        self.daily_label = text_label(
-            "Forecast will appear here.", 12, WHITE, False, 230
-        )
-        self.daily_card.add_widget(self.daily_label)
+        self.daily_rows = BoxLayout(orientation="vertical", spacing=dp(2))
+        self.daily_card.add_widget(self.daily_rows)
         self.content.add_widget(self.daily_card)
 
         self.content.add_widget(
@@ -497,14 +495,21 @@ class SkyAndroid(App):
         highs = daily.get("temperature_2m_max", [])
         lows = daily.get("temperature_2m_min", [])
         codes = daily.get("weather_code", [])
-        rows = []
-        for date, high, low, day_code in zip(dates, highs, lows, codes):
+        self.daily_rows.clear_widgets()
+        self.daily_forecast = []
+        for index, (date, high, low, day_code) in enumerate(zip(dates, highs, lows, codes)):
             label, symbol = weather_label(day_code)
             day = datetime.strptime(date, "%Y-%m-%d").strftime("%a, %d %b")
-            rows.append(
-                f"{day}     {symbol} {label}     {round(low)}° / {round(high)}°"
+            self.daily_forecast.append({"date": date, "high": high, "low": low,
+                                        "code": day_code, "label": label, "day": day})
+            row = Button(
+                text=f"{day}      {symbol}      {round(low)}° / {round(high)}°",
+                size_hint_y=None, height=dp(40), font_size=dp(12),
+                halign="left", background_normal="", background_down="",
+                background_color=(0.35, 0.48, 0.72, 0.18), color=WHITE
             )
-        self.daily_label.text = "\n".join(rows)
+            row.bind(on_release=lambda btn, i=index: self.preview_day(i))
+            self.daily_rows.add_widget(row)
 
     def scene_for_weather(self, code, hour):
         if code in (95, 96, 99): return 'thunderstorm'
@@ -518,6 +523,18 @@ class SkyAndroid(App):
         if hour < 16: return 'sunny' if code in (0, 1) else 'afternoon'
         if hour < 18: return 'evening'
         return 'sunset'
+
+    def preview_day(self, index):
+        if index >= len(getattr(self, "daily_forecast", [])):
+            return
+        day = self.daily_forecast[index]
+        scene = self.scene_for_weather(day["code"], 13)
+        self.backdrop.set_scene(scene)
+        self.status.text = "7-DAY FORECAST PREVIEW  •  SELECT A DAY"
+        self.condition_label.text = f'{day["label"]}  •  {day["day"]}'
+        self.temperature_label.text = f'{round(day["high"])}°'
+        self.feels_label.text = f'Low {round(day["low"])}°C  •  High {round(day["high"])}°'
+        self.icon_label.text = weather_label(day["code"])[1]
 
     def do_search(self, *_):
         query = self.search_input.text.strip()
