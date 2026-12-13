@@ -1,4 +1,5 @@
 import json
+import math
 import random
 import ssl
 import threading
@@ -138,7 +139,7 @@ class SkyBackdrop(Widget):
             self.base_color = Color(0.025, 0.04, 0.09, 1)
             self.base = Rectangle(pos=self.pos, size=self.size)
             self.bands = []
-            for index in range(18):
+            for index in range(12):
                 shade = Color(0.025, 0.04, 0.09, 1)
                 rect = Rectangle(pos=(0, 0), size=(0, 0))
                 self.bands.append((shade, rect, index))
@@ -150,11 +151,11 @@ class SkyBackdrop(Widget):
             self.moon = Ellipse(pos=(0, 0), size=(0, 0))
             self.star_color = Color(0.85, 0.91, 1.0, 0)
             self.stars = []
-            for _ in range(28):
+            for _ in range(16):
                 self.stars.append((random.random(), random.random() * 0.68,
                                    random.uniform(1.2, 2.8),
                                    Ellipse(pos=(0, 0), size=(0, 0))))
-            for i in range(6):
+            for i in range(4):
                 shade = Color(0.72, 0.82, 0.91, 0.27)
                 shapes = [Ellipse(pos=(0, 0), size=(0, 0)) for _ in range(3)]
                 self.clouds.append({
@@ -165,12 +166,12 @@ class SkyBackdrop(Widget):
                     "color": shade, "shapes": shapes
                 })
             self.rain_color = Color(0.68, 0.82, 1.0, 0)
-            for _ in range(24):
+            for _ in range(16):
                 line = Line(points=[0, 0, 0, 0], width=1.05)
                 self.drops.append((random.random(), random.random(),
                                    random.uniform(0.55, 1.0), line))
         self.bind(pos=self._layout, size=self._layout)
-        Clock.schedule_interval(self._animate, 1 / 30)
+        Clock.schedule_interval(self._animate, 1 / 24)
         self.set_scene("night")
 
     def _layout(self, *_):
@@ -178,7 +179,7 @@ class SkyBackdrop(Widget):
         w, h = self.size
         x, y = self.pos
         for shade, rect, index in self.bands:
-            rect.pos = (x, y + h * index / 18)
+            rect.pos = (x, y + h * index / 12)
             rect.size = (w, h / 18 + 1)
         self.glow.pos = (x + w * 0.35, y + h * 0.42)
         self.glow.size = (w * 0.78, w * 0.78)
@@ -232,14 +233,16 @@ class SkyBackdrop(Widget):
             for shape, (ox, oy, sw, sh) in zip(cloud["shapes"], positions):
                 shape.pos = (cx + ox * w * scale, cy + oy * h * scale)
                 shape.size = (sw * w * scale, sh * h * scale)
-        for sx, sy, radius, star in self.stars:
-            twinkle = 0.65 + 0.35 * abs(__import__("math").sin(self.elapsed * 1.4 + sx * 18))
-            star.pos = (x + sx * w, y + sy * h)
-            star.size = (radius * twinkle, radius * twinkle)
-        for rx, ry, speed, line in self.drops:
-            yy = (ry + self.elapsed * speed * 0.55) % 1.15 - 0.08
-            px, py = x + rx * w, y + yy * h
-            line.points = [px, py, px - w * 0.012, py - h * 0.035]
+        if self.scene == "night":
+            for sx, sy, radius, star in self.stars:
+                twinkle = 0.72 + 0.28 * abs(math.sin(self.elapsed * 1.2 + sx * 18))
+                star.pos = (x + sx * w, y + sy * h)
+                star.size = (radius * twinkle, radius * twinkle)
+        if self.scene == "rainy":
+            for rx, ry, speed, line in self.drops:
+                yy = (ry + self.elapsed * speed * 0.55) % 1.15 - 0.08
+                px, py = x + rx * w, y + yy * h
+                line.points = [px, py, px - w * 0.009, py - h * 0.027]
 
 
 class SkyAndroid(App):
