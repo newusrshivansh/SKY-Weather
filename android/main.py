@@ -1,4 +1,5 @@
 import json
+import random
 import ssl
 import threading
 import urllib.parse
@@ -10,7 +11,7 @@ from kivy.app import App
 from kivy.clock import Clock
 from kivy.core.window import Window
 from kivy.metrics import dp
-from kivy.graphics import Color, RoundedRectangle, Ellipse
+from kivy.graphics import Color, RoundedRectangle, Ellipse, Rectangle, Line
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.gridlayout import GridLayout
@@ -18,6 +19,7 @@ from kivy.uix.label import Label
 from kivy.uix.textinput import TextInput
 from kivy.uix.button import Button
 from kivy.uix.scrollview import ScrollView
+from kivy.uix.widget import Widget
 
 
 Window.clearcolor = (0.025, 0.04, 0.09, 1)
@@ -123,6 +125,123 @@ def text_label(text, size=14, color=WHITE, bold=False, height=None):
     return label
 
 
+
+class SkyBackdrop(Widget):
+    """Lightweight, GPU-friendly animated weather scene for Android."""
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.scene = "night"
+        self.elapsed = 0.0
+        self.clouds = []
+        self.drops = []
+        with self.canvas:
+            self.base_color = Color(0.025, 0.04, 0.09, 1)
+            self.base = Rectangle(pos=self.pos, size=self.size)
+            self.bands = []
+            for index in range(18):
+                shade = Color(0.025, 0.04, 0.09, 1)
+                rect = Rectangle(pos=(0, 0), size=(0, 0))
+                self.bands.append((shade, rect, index))
+            self.glow_color = Color(0.20, 0.40, 0.78, 0.16)
+            self.glow = Ellipse(pos=(0, 0), size=(0, 0))
+            self.sun_color = Color(1.0, 0.78, 0.40, 0)
+            self.sun = Ellipse(pos=(0, 0), size=(0, 0))
+            self.moon_color = Color(0.80, 0.88, 1.0, 0)
+            self.moon = Ellipse(pos=(0, 0), size=(0, 0))
+            self.star_color = Color(0.85, 0.91, 1.0, 0)
+            self.stars = []
+            for _ in range(28):
+                self.stars.append((random.random(), random.random() * 0.68,
+                                   random.uniform(1.2, 2.8),
+                                   Ellipse(pos=(0, 0), size=(0, 0))))
+            for i in range(6):
+                shade = Color(0.72, 0.82, 0.91, 0.27)
+                shapes = [Ellipse(pos=(0, 0), size=(0, 0)) for _ in range(3)]
+                self.clouds.append({
+                    "phase": random.random() * 1.25,
+                    "y": random.uniform(0.43, 0.82),
+                    "speed": random.uniform(0.012, 0.026),
+                    "scale": random.uniform(0.75, 1.35),
+                    "color": shade, "shapes": shapes
+                })
+            self.rain_color = Color(0.68, 0.82, 1.0, 0)
+            for _ in range(24):
+                line = Line(points=[0, 0, 0, 0], width=1.05)
+                self.drops.append((random.random(), random.random(),
+                                   random.uniform(0.55, 1.0), line))
+        self.bind(pos=self._layout, size=self._layout)
+        Clock.schedule_interval(self._animate, 1 / 30)
+        self.set_scene("night")
+
+    def _layout(self, *_):
+        self.base.pos, self.base.size = self.pos, self.size
+        w, h = self.size
+        x, y = self.pos
+        for shade, rect, index in self.bands:
+            rect.pos = (x, y + h * index / 18)
+            rect.size = (w, h / 18 + 1)
+        self.glow.pos = (x + w * 0.35, y + h * 0.42)
+        self.glow.size = (w * 0.78, w * 0.78)
+        self.sun.pos = (x + w * 0.68, y + h * 0.62)
+        self.sun.size = (w * 0.20, w * 0.20)
+        self.moon.pos = (x + w * 0.72, y + h * 0.68)
+        self.moon.size = (w * 0.12, w * 0.12)
+        self._animate(0)
+
+    def set_scene(self, scene):
+        self.scene = scene if scene in ("sunny", "cloudy", "rainy", "night") else "cloudy"
+        palettes = {
+            "sunny": ((0.035, 0.16, 0.27, 1), (0.10, 0.32, 0.46, 1)),
+            "cloudy": ((0.075, 0.12, 0.19, 1), (0.20, 0.28, 0.37, 1)),
+            "rainy": ((0.025, 0.055, 0.10, 1), (0.10, 0.17, 0.25, 1)),
+            "night": ((0.008, 0.018, 0.055, 1), (0.035, 0.075, 0.15, 1))
+        }
+        top, bottom = palettes[self.scene]
+        self.base_color.rgba = top
+        for shade, rect, index in self.bands:
+            t = index / 17
+            shade.rgba = tuple(top[c] * (1 - t) + bottom[c] * t for c in range(3)) + (1,)
+        self.glow_color.a = 0.22 if self.scene == "sunny" else 0.11
+        self.sun_color.a = 0.95 if self.scene == "sunny" else 0
+        self.moon_color.a = 0.92 if self.scene == "night" else 0
+        self.star_color.a = 0.78 if self.scene == "night" else 0
+        self.rain_color.a = 0.72 if self.scene == "rainy" else 0
+        cloud_tints = {
+            "sunny": (0.78, 0.87, 0.92, 0.30),
+            "cloudy": (0.62, 0.72, 0.82, 0.36),
+            "rainy": (0.34, 0.45, 0.57, 0.52),
+            "night": (0.28, 0.39, 0.55, 0.34)
+        }
+        for cloud in self.clouds:
+            cloud["color"].rgba = cloud_tints[self.scene]
+
+    def _animate(self, dt):
+        self.elapsed += max(0, dt)
+        x, y = self.pos
+        w, h = self.size
+        if w <= 0 or h <= 0:
+            return
+        for cloud in self.clouds:
+            cloud["phase"] = (cloud["phase"] + cloud["speed"] * max(0, dt)) % 1.3
+            cx = x + (cloud["phase"] - 0.15) * w
+            cy = y + cloud["y"] * h
+            scale = cloud["scale"] * min(w / 390, 1.25)
+            positions = [(-0.08, 0.00, 0.19, 0.10),
+                         (0.02, 0.035, 0.17, 0.14),
+                         (0.12, 0.00, 0.19, 0.10)]
+            for shape, (ox, oy, sw, sh) in zip(cloud["shapes"], positions):
+                shape.pos = (cx + ox * w * scale, cy + oy * h * scale)
+                shape.size = (sw * w * scale, sh * h * scale)
+        for sx, sy, radius, star in self.stars:
+            twinkle = 0.65 + 0.35 * abs(__import__("math").sin(self.elapsed * 1.4 + sx * 18))
+            star.pos = (x + sx * w, y + sy * h)
+            star.size = (radius * twinkle, radius * twinkle)
+        for rx, ry, speed, line in self.drops:
+            yy = (ry + self.elapsed * speed * 0.55) % 1.15 - 0.08
+            px, py = x + rx * w, y + yy * h
+            line.points = [px, py, px - w * 0.012, py - h * 0.035]
+
+
 class SkyAndroid(App):
     def build(self):
         self.title = "SKY Weather"
@@ -133,6 +252,8 @@ class SkyAndroid(App):
         self.loading = False
 
         root = FloatLayout()
+        self.backdrop = SkyBackdrop()
+        root.add_widget(self.backdrop)
 
         with root.canvas.before:
             Color(*BG)
@@ -333,6 +454,15 @@ class SkyAndroid(App):
             code, current["is_day"] == 0
         )
         self.status.text = "LIVE WEATHER  •  OPEN-METEO"
+        if current["is_day"] == 0:
+            scene = "night"
+        elif code in (0, 1):
+            scene = "sunny"
+        elif code in (2, 3, 45, 48):
+            scene = "cloudy"
+        else:
+            scene = "rainy"
+        self.backdrop.set_scene(scene)
         self.location_label.text = (
             f"{self.city.upper()}, {self.country.upper()}"
         )
