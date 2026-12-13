@@ -43,24 +43,24 @@ def api_json(url):
 
 def weather_label(code, night=False):
     if code == 0:
-        return "Clear Night" if night else "Clear Sky", "🌙" if night else "☀"
+        return "Clear Night" if night else "Clear Sky", "MOON" if night else "SUN"
     if code in (1, 2):
-        return "Partly Cloudy", "☁"
+        return "Partly Cloudy", "CLOUD"
     if code == 3:
-        return "Overcast", "☁"
+        return "Overcast", "CLOUD"
     if code in (45, 48):
-        return "Foggy", "🌫"
+        return "Foggy", "FOG"
     if code in (51, 53, 55, 56, 57):
-        return "Drizzle", "🌦"
+        return "Drizzle", "DRIZZLE"
     if code in (61, 63, 65, 66, 67):
-        return "Rain", "🌧"
+        return "Rain", "RAIN"
     if code in (71, 73, 75, 77):
-        return "Snow", "❄"
+        return "Snow", "SNOW"
     if code in (80, 81, 82):
-        return "Rain Showers", "🌧"
+        return "Rain Showers", "RAIN"
     if code in (95, 96, 99):
-        return "Thunderstorm", "⛈"
-    return "Weather", "☁"
+        return "Thunderstorm", "STORM"
+    return "Weather", "CLOUD"
 
 
 def get_weather(lat, lon):
@@ -359,7 +359,7 @@ class SkyAndroid(App):
         )
         self.location_label = text_label("DELHI, INDIA", 12, MUTED, True)
         self.condition_label = text_label("Preparing your sky...", 15, WHITE)
-        self.icon_label = text_label("☁", 39, ACCENT, True, 55)
+        self.icon_label = text_label("CLOUD", 39, ACCENT, True, 55)
         self.temperature_label = text_label("--°", 65, WHITE, True, 77)
         self.feels_label = text_label("Feels like --°", 12, MUTED)
         for widget in (
