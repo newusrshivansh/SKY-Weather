@@ -43,6 +43,26 @@ jobs:
           python -m pip install git+https://github.com/kivy/buildozer
           python -m pip install legacy-cgi setuptools cython==0.29.34
 
+      - name: Prefer stable Android Build Tools
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import buildozer.targets.android as android
+
+          source = Path(android.__file__)
+          content = source.read_text()
+          old = "            build_tools_versions.append(parse(version))"
+          new = (
+              "            if not any(tag in version.lower() for tag in "
+              "('rc', 'alpha', 'beta', 'preview')):\n"
+              "                build_tools_versions.append(parse(version))"
+          )
+          if old not in content:
+              raise SystemExit("Buildozer Build Tools selector changed; refusing unsafe patch")
+          source.write_text(content.replace(old, new, 1))
+          print(f"Patched stable Build Tools selection in {source}")
+          PY
+
       - name: Build APK
         working-directory: android
         env:
