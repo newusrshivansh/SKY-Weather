@@ -160,7 +160,7 @@ class SkyBackdrop(Widget):
                 shapes = [Ellipse(pos=(0, 0), size=(0, 0)) for _ in range(3)]
                 self.clouds.append({
                     "phase": random.random() * 1.25,
-                    "y": random.uniform(0.43, 0.82),
+                    "y": random.uniform(0.68, 0.90),
                     "speed": random.uniform(0.012, 0.026),
                     "scale": random.uniform(0.75, 1.35),
                     "color": shade, "shapes": shapes
@@ -190,28 +190,37 @@ class SkyBackdrop(Widget):
         self._animate(0)
 
     def set_scene(self, scene):
-        self.scene = scene if scene in ("sunny", "cloudy", "rainy", "night") else "cloudy"
+        allowed = ("sunny", "cloudy", "rainy", "night", "morning", "afternoon", "evening", "sunset", "drizzle", "snow", "fog", "thunderstorm")
+        self.scene = scene if scene in allowed else "cloudy"
         palettes = {
-            "sunny": ((0.035, 0.16, 0.27, 1), (0.10, 0.32, 0.46, 1)),
-            "cloudy": ((0.075, 0.12, 0.19, 1), (0.20, 0.28, 0.37, 1)),
-            "rainy": ((0.025, 0.055, 0.10, 1), (0.10, 0.17, 0.25, 1)),
-            "night": ((0.008, 0.018, 0.055, 1), (0.035, 0.075, 0.15, 1))
+            "sunny": ((0.10, 0.35, 0.57, 1), (0.36, 0.66, 0.78, 1)),
+            "morning": ((0.16, 0.30, 0.48, 1), (0.95, 0.58, 0.36, 1)),
+            "afternoon": ((0.10, 0.34, 0.57, 1), (0.28, 0.58, 0.72, 1)),
+            "evening": ((0.20, 0.16, 0.34, 1), (0.88, 0.39, 0.30, 1)),
+            "sunset": ((0.20, 0.12, 0.30, 1), (0.95, 0.40, 0.24, 1)),
+            "cloudy": ((0.10, 0.17, 0.27, 1), (0.25, 0.34, 0.43, 1)),
+            "rainy": ((0.025, 0.06, 0.12, 1), (0.12, 0.20, 0.30, 1)),
+            "night": ((0.008, 0.018, 0.065, 1), (0.035, 0.09, 0.20, 1)),
+            "drizzle": ((0.06, 0.13, 0.23, 1), (0.19, 0.29, 0.40, 1)),
+            "snow": ((0.18, 0.29, 0.42, 1), (0.43, 0.56, 0.68, 1)),
+            "fog": ((0.18, 0.24, 0.32, 1), (0.38, 0.44, 0.50, 1)),
+            "thunderstorm": ((0.012, 0.025, 0.065, 1), (0.10, 0.14, 0.25, 1))
         }
         top, bottom = palettes[self.scene]
         self.base_color.rgba = top
         for shade, rect, index in self.bands:
-            t = index / 17
+            t = index / 11
             shade.rgba = tuple(top[c] * (1 - t) + bottom[c] * t for c in range(3)) + (1,)
         self.glow_color.a = 0.22 if self.scene == "sunny" else 0.11
-        self.sun_color.a = 0.95 if self.scene == "sunny" else 0
+        self.sun_color.a = 0.95 if self.scene in ("sunny", "morning", "afternoon", "evening", "sunset") else 0
         self.moon_color.a = 0.92 if self.scene == "night" else 0
         self.star_color.a = 0.78 if self.scene == "night" else 0
-        self.rain_color.a = 0.72 if self.scene == "rainy" else 0
+        self.rain_color.a = 0.72 if self.scene in ("rainy", "drizzle", "thunderstorm") else 0
         cloud_tints = {
-            "sunny": (0.78, 0.87, 0.92, 0.30),
-            "cloudy": (0.62, 0.72, 0.82, 0.36),
-            "rainy": (0.34, 0.45, 0.57, 0.52),
-            "night": (0.28, 0.39, 0.55, 0.34)
+            "sunny": (0.78, 0.87, 0.92, 0.12),
+            "cloudy": (0.62, 0.72, 0.82, 0.16),
+            "rainy": (0.34, 0.45, 0.57, 0.18),
+            "night": (0.28, 0.39, 0.55, 0.12)
         }
         for cloud in self.clouds:
             cloud["color"].rgba = cloud_tints[self.scene]
@@ -226,10 +235,10 @@ class SkyBackdrop(Widget):
             cloud["phase"] = (cloud["phase"] + cloud["speed"] * max(0, dt)) % 1.3
             cx = x + (cloud["phase"] - 0.15) * w
             cy = y + cloud["y"] * h
-            scale = cloud["scale"] * min(w / 390, 1.25)
-            positions = [(-0.08, 0.00, 0.19, 0.10),
-                         (0.02, 0.035, 0.17, 0.14),
-                         (0.12, 0.00, 0.19, 0.10)]
+            scale = cloud["scale"] * min(w / 420, 1.0)
+            positions = [(-0.035, 0.00, 0.105, 0.045),
+                         (0.00, 0.015, 0.095, 0.055),
+                         (0.035, 0.00, 0.105, 0.045)]
             for shape, (ox, oy, sw, sh) in zip(cloud["shapes"], positions):
                 shape.pos = (cx + ox * w * scale, cy + oy * h * scale)
                 shape.size = (sw * w * scale, sh * h * scale)
@@ -238,7 +247,7 @@ class SkyBackdrop(Widget):
                 twinkle = 0.72 + 0.28 * abs(math.sin(self.elapsed * 1.2 + sx * 18))
                 star.pos = (x + sx * w, y + sy * h)
                 star.size = (radius * twinkle, radius * twinkle)
-        if self.scene == "rainy":
+        if self.scene in ("rainy", "drizzle", "thunderstorm"):
             for rx, ry, speed, line in self.drops:
                 yy = (ry + self.elapsed * speed * 0.55) % 1.15 - 0.08
                 px, py = x + rx * w, y + yy * h
@@ -457,14 +466,7 @@ class SkyAndroid(App):
             code, current["is_day"] == 0
         )
         self.status.text = "LIVE WEATHER  •  OPEN-METEO"
-        if current["is_day"] == 0:
-            scene = "night"
-        elif code in (0, 1):
-            scene = "sunny"
-        elif code in (2, 3, 45, 48):
-            scene = "cloudy"
-        else:
-            scene = "rainy"
+        scene = self.scene_for_weather(code, datetime.now().hour)
         self.backdrop.set_scene(scene)
         self.location_label.text = (
             f"{self.city.upper()}, {self.country.upper()}"
@@ -503,6 +505,19 @@ class SkyAndroid(App):
                 f"{day}     {symbol} {label}     {round(low)}° / {round(high)}°"
             )
         self.daily_label.text = "\n".join(rows)
+
+    def scene_for_weather(self, code, hour):
+        if code in (95, 96, 99): return 'thunderstorm'
+        if code in (71, 73, 75, 77, 85, 86): return 'snow'
+        if code in (45, 48): return 'fog'
+        if code in (51, 53, 55, 56, 57): return 'drizzle'
+        if code in (61, 63, 65, 66, 67, 80, 81, 82): return 'rainy'
+        if code in (2, 3): return 'cloudy'
+        if hour < 6 or hour >= 20: return 'night'
+        if hour < 9: return 'morning'
+        if hour < 16: return 'sunny' if code in (0, 1) else 'afternoon'
+        if hour < 18: return 'evening'
+        return 'sunset'
 
     def do_search(self, *_):
         query = self.search_input.text.strip()
